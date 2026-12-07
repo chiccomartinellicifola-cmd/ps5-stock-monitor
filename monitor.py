@@ -134,7 +134,7 @@ def main():
     # Resetta l'avviso quando il prodotto torna non disponibile, così può notificare una ricomparsa.
     state["notified"] = sorted(currently_available)
     save_state(state)
-    print(f"Controllo completato. Pagine prodotto controllate: {len(products)}; nuove disponibilità: {len(new_offers)}.")
+    print(f"Controllo completato. Pagine prodotto controllate: {len(products)}; disponibilità attuali: {len(available_items)}.")
 
 
 if __name__ == "__main__":
