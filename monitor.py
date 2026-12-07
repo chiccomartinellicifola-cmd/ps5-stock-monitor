@@ -108,9 +108,8 @@ def main():
         raise RuntimeError("Nessuna pagina prodotto individuata: il sito potrebbe aver modificato il catalogo o bloccato la richiesta.")
 
     state = load_state()
-    previously_notified = set(state.get("notified", []))
     currently_available = set()
-    new_offers = []
+    available_items = []
 
     for url, title in products.items():
         try:
@@ -121,15 +120,16 @@ def main():
 
         if item["purchasable"]:
             currently_available.add(url)
-            if url not in previously_notified:
-                new_offers.append(item)
+            available_items.append(item)
 
-    if new_offers:
-        lines = ["🎮 PS5 DISPONIBILE SU PLAYSTATION DIRECT!"]
-        for item in new_offers:
-            lines.append(f'\n{item["title"]}\nPrezzo rilevato: €{item["price"]:.2f}\n{item["url"]}')
+    # Invia un avviso a ogni controllo (ogni 5 minuti) finché la console
+    # risulta acquistabile, includendo sempre il link diretto alla pagina prodotto.
+    if available_items:
+        lines = ["🎮 PS5 ANCORA DISPONIBILE SU PLAYSTATION DIRECT!"]
+        for item in available_items:
+            lines.append(f'\n{item["title"]}\nPrezzo rilevato: €{item["price"]:.2f}\nAcquista: {item["url"]}')
         send_telegram("\n".join(lines))
-        print(f"Notifiche inviate per {len(new_offers)} nuovo/i prodotto/i.")
+        print(f"Avviso/i inviato/i per {len(available_items)} prodotto/i attualmente acquistabile/i.")
 
     # Resetta l'avviso quando il prodotto torna non disponibile, così può notificare una ricomparsa.
     state["notified"] = sorted(currently_available)
