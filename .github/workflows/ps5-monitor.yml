@@ -2,9 +2,11 @@ name: PS5 availability monitor
 
 on:
   schedule:
-    # 08:00 UTC: 09:00 in Italy in winter, 10:00 in summer.
-    - cron: "0 8 * * *"
+    - cron: "*/15 * * * *"
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   check-stock:
