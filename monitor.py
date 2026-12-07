@@ -9,7 +9,15 @@ import requests
 from bs4 import BeautifulSoup
 
 BASE = "https://direct.playstation.com"
-CATALOG = "https://direct.playstation.com/it-it/hardware/ps5"
+CATALOG = "https://direct.playstation.com/it-it/consoles"
+FALLBACK_PRODUCTS = {
+    "https://direct.playstation.com/it-it/buy-consoles/playstation5-console-1-tb": "Console PlayStation 5 - 1 TB",
+    "https://direct.playstation.com/it-it/buy-consoles/playstation5-console-model-group-slim": "Console PlayStation 5 Slim",
+    "https://direct.playstation.com/it-it/buy-consoles/playstation5-digital-edition-825-gb": "Console PlayStation 5 Edizione Digitale - 825 GB",
+    "https://direct.playstation.com/it-it/buy-consoles/certified-refurbished-playstation5-console-model-group-slim": "Console PlayStation 5 Slim ricondizionata",
+    "https://direct.playstation.com/it-it/buy-consoles/certified-refurbished-playstation5-digital-edition-model-group-slim": "Console PlayStation 5 Digitale ricondizionata",
+    "https://direct.playstation.com/it-it/buy-consoles/certified-refurbished-playstation5-console": "Console PlayStation 5 ricondizionata",
+}
 MAX_PRICE = 750.0
 STATE_FILE = Path("state.json")
 HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; PS5StockMonitor/1.1)"}
@@ -36,7 +44,9 @@ def discover_products(html):
         title = " ".join(a.get_text(" ", strip=True).split())
         if href and title:
             found[href] = title
-    return found
+    # Il negozio puo' caricare i prodotti via JavaScript: se i link non
+    # sono presenti nell'HTML, controlliamo comunque le pagine prodotto note.
+    return found or FALLBACK_PRODUCTS.copy()
 
 
 def inspect_product(url, fallback_title):
@@ -90,7 +100,7 @@ def main():
     html = get_page(CATALOG)
     products = discover_products(html)
     if not products:
-        raise RuntimeError("Il catalogo non ha restituito pagine prodotto: nessuna disponibilità dichiarata.")
+        raise RuntimeError("Nessuna pagina prodotto individuata: il sito potrebbe aver modificato il catalogo o bloccato la richiesta.")
 
     state = load_state()
     previously_notified = set(state.get("notified", []))
@@ -119,7 +129,7 @@ def main():
     # Resetta l'avviso quando il prodotto torna non disponibile, così può notificare una ricomparsa.
     state["notified"] = sorted(currently_available)
     save_state(state)
-    print(f"Controllo completato. Pagine catalogo: {len(products)}; nuove disponibilità: {len(new_offers)}.")
+    print(f"Controllo completato. Pagine prodotto controllate: {len(products)}; nuove disponibilità: {len(new_offers)}.")
 
 
 if __name__ == "__main__":
