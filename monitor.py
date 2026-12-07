@@ -97,6 +97,11 @@ def send_telegram(message):
 
 
 def main():
+    # Un avvio manuale invia un messaggio di prova per verificare Telegram.
+    if os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch":
+        send_telegram("✅ Test PS5 monitor: Telegram è configurato correttamente e il bot può inviarti notifiche.")
+        print("Messaggio di prova Telegram inviato.")
+
     html = get_page(CATALOG)
     products = discover_products(html)
     if not products:
